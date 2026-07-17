@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die Standardabweichung — Risikomaß für Investoren</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:      #EDEFE8;
+    --paper-alt:  #E1E4D7;
+    --paper-deep: #D7DBC9;
+    --ink:        #17242A;
+    --ink-soft:   #4B5A57;
+    --line:       #BFC5B2;
+    --calm:       #2F6F63;
+    --calm-soft:  #C9DED9;
+    --volatile:   #B5432B;
+    --volatile-soft: #EAD0C6;
+    --gold:       #A9791F;
+    --gold-soft:  #EBDDB4;
+    --white:      #F8F8F3;
+    --shadow: 0 1px 0 rgba(23,36,42,0.08);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0 0 .4em 0;
+    color:var(--ink);
+  }
+  h1{font-size:clamp(2.4rem,6vw,4.4rem); font-weight:900; line-height:1.03;}
+  h2{font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.12;}
+  h3{font-size:1.25rem; font-weight:600;}
+  p{margin:0 0 1em 0;}
+  a{color:var(--calm);}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+
+  .wrap{max-width:860px; margin:0 auto; padding:0 28px;}
+  .wrap-wide{max-width:1120px; margin:0 auto; padding:0 28px;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.78rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:.6em;
+    margin-bottom:1.1em;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px; height:1px;
+    background:var(--ink-soft);
+    display:inline-block;
+  }
+
+  section{padding:88px 0;}
+  .rule{border:none; border-top:1px solid var(--line); margin:0;}
+  .lede{font-size:1.15rem; color:var(--ink-soft); max-width:640px;}
+
+  /* ---------- NAV / GAUGE WIDGET ---------- */
+  #gauge-widget{
+    position:fixed;
+    right:20px;
+    bottom:20px;
+    z-index:60;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 14px 10px;
+    box-shadow:0 6px 20px rgba(23,36,42,0.16);
+    width:168px;
+    transition:transform .25s ease, opacity .25s ease;
+  }
+  #gauge-widget.hidden{transform:translateY(12px); opacity:0; pointer-events:none;}
+  #gauge-widget .gtitle{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.66rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:2px;
+  }
+  #gauge-widget .gvalue{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.5rem;
+    font-weight:600;
+    text-align:center;
+    margin-top:-4px;
+  }
+  #gauge-widget .glabel{
+    font-size:.68rem;
+    text-align:center;
+    color:var(--ink-soft);
+    margin-top:-2px;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:64px 0 40px;
+    position:relative;
+  }
+  .hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:32px;
+    flex-wrap:wrap;
+    margin-bottom:36px;
+  }
+  .hero h1 span{color:var(--calm);}
+  .hero-intro{max-width:420px;}
+
+  .hero-panel{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:28px 28px 22px;
+    box-shadow:var(--shadow);
+  }
+  .twin-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:22px;
+    margin-bottom:18px;
+  }
+  @media(max-width:700px){ .twin-row{grid-template-columns:1fr;} }
+  .twin-card{
+    border-radius:10px;
+    padding:14px 16px 10px;
+  }
+  .twin-card.calm{background:var(--calm-soft);}
+  .twin-card.volatile{background:var(--volatile-soft);}
+  .twin-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.8rem;
+    margin-bottom:4px;
+  }
+  .twin-head .name{font-weight:600;}
+  .twin-card canvas{width:100%; height:130px; display:block;}
+  .twin-stat{font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--ink-soft);}
+
+  .slider-row{
+    display:flex; align-items:center; gap:16px;
+    padding-top:8px;
+    border-top:1px dashed var(--line);
+  }
+  .slider-row label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.82rem;
+    white-space:nowrap;
+    color:var(--ink-soft);
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    flex:1;
+    height:4px;
+    border-radius:3px;
+    background:linear-gradient(90deg, var(--calm), var(--gold), var(--volatile));
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:18px; height:18px;
+    border-radius:50%;
+    background:var(--ink);
+    border:3px solid var(--white);
+    box-shadow:0 0 0 1px var(--ink);
+    cursor:pointer;
+    margin-top:-1px;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:18px; height:18px;
+    border-radius:50%;
+    background:var(--ink);
+    border:3px solid var(--white);
+    box-shadow:0 0 0 1px var(--ink);
+    cursor:pointer;
+  }
+  .slider-val{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:.95rem;
+    width:3.4em;
+    text-align:right;
+  }
+
+  /* ---------- CARDS / GENERIC ---------- */
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:26px 26px;
+    box-shadow:var(--shadow);
+  }
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+
+  /* ---------- FORMULA BLOCK ---------- */
+  .formula{
+    font-family:'IBM Plex Mono',monospace;
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:10px;
+    padding:20px 24px;
+    font-size:1.05rem;
+    overflow-x:auto;
+    margin:20px 0;
+  }
+  .formula .sub{color:var(--gold-soft); opacity:.85;}
+
+  /* ---------- CALCULATOR ---------- */
+  .calc-input{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    margin-bottom:18px;
+  }
+  .calc-input input[type=text]{
+    flex:1;
+    min-width:220px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.95rem;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  .btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.85rem;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:8px;
+    padding:11px 18px;
+    cursor:pointer;
+    transition:opacity .15s;
+  }
+  .btn:hover{opacity:.85;}
+  .btn.ghost{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  table.ledger{
+    width:100%;
+    border-collapse:collapse;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.85rem;
+  }
+  table.ledger th{
+    text-align:right;
+    font-weight:600;
+    padding:8px 10px;
+    border-bottom:1px solid var(--ink);
+    color:var(--ink-soft);
+    font-size:.72rem;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+  }
+  table.ledger th:first-child, table.ledger td:first-child{text-align:left;}
+  table.ledger td{
+    text-align:right;
+    padding:6px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .ledger-wrap{overflow-x:auto; margin:16px 0;}
+  .result-strip{
+    display:flex; gap:14px; flex-wrap:wrap;
+    margin-top:18px;
+  }
+  .result-box{
+    background:var(--paper-alt);
+    border-radius:8px;
+    padding:12px 16px;
+    min-width:130px;
+  }
+  .result-box .k{font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+  .result-box .v{font-family:'IBM Plex Mono',monospace; font-size:1.3rem; font-weight:600;}
+
+  /* ---------- BELL CURVE ---------- */
+  .bell-panel canvas{width:100%; height:280px; display:block;}
+  .band-legend{display:flex; gap:20px; flex-wrap:wrap; margin-top:14px;}
+  .band-legend .item{display:flex; align-items:center; gap:8px; font-size:.85rem; font-family:'IBM Plex Mono',monospace;}
+  .swatch{width:14px; height:14px; border-radius:3px; display:inline-block;}
+
+  /* ---------- CASE STUDIES ---------- */
+  .case-card{padding:22px 24px 18px;}
+  .case-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+  .case-head h3{margin:0;}
+  .case-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.72rem;
+    padding:3px 9px;
+    border-radius:99px;
+  }
+  .case-tag.calm{background:var(--calm-soft); color:var(--calm);}
+  .case-tag.volatile{background:var(--volatile-soft); color:var(--volatile);}
+  .case-card canvas{width:100%; height:150px; display:block; margin:12px 0 10px;}
+  .case-stats{display:flex; gap:22px; flex-wrap:wrap;}
+  .case-stats div{font-family:'IBM Plex Mono',monospace; font-size:.82rem;}
+  .case-stats .num{font-size:1.1rem; font-weight:600; display:block;}
+
+  .macro-panel canvas{width:100%; height:220px; display:block;}
+  .note{
+    font-size:.82rem;
+    color:var(--ink-soft);
+    border-left:2px solid var(--line);
+    padding-left:12px;
+    margin-top:14px;
+  }
+
+  /* ---------- SHARPE ---------- */
+  .sharpe-inputs{display:flex; gap:18px; flex-wrap:wrap; margin:18px 0;}
+  .field{display:flex; flex-direction:column; gap:4px;}
+  .field label{font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+  .field input{
+    width:110px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.95rem;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:7px;
+    background:var(--paper);
+    color:var(--ink);
+  }
+
+  /* ---------- CHECKLIST ---------- */
+  .checklist{display:flex; flex-direction:column; gap:14px; margin-top:8px;}
+  .check-item{
+    display:flex; gap:14px;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+  }
+  .check-item .mark{
+    flex:none;
+    width:26px; height:26px;
+    border-radius:50%;
+    background:var(--calm);
+    color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-size:.85rem;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .check-item p{margin:0; font-size:.95rem;}
+  .check-item strong{display:block; font-family:'Fraunces',serif; font-size:1.02rem; font-weight:600; margin-bottom:2px;}
+
+  /* ---------- ACCORDION ---------- */
+  .accordion-item{border-bottom:1px solid var(--line);}
+  .accordion-item:first-child{border-top:1px solid var(--line);}
+  .acc-trigger{
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    padding:18px 4px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    cursor:pointer;
+    font-family:'Fraunces',serif;
+    font-size:1.08rem;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .acc-trigger .icon{
+    flex:none;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.1rem;
+    color:var(--volatile);
+    transition:transform .2s;
+  }
+  .accordion-item.open .acc-trigger .icon{transform:rotate(45deg);}
+  .acc-panel{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .28s ease;
+  }
+  .acc-panel-inner{padding:0 4px 20px; color:var(--ink-soft); font-size:.96rem;}
+
+  /* ---------- QUIZ ---------- */
+  .quiz-card{padding:28px;}
+  #quiz-progress{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.78rem;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .quiz-q{font-family:'Fraunces',serif; font-size:1.2rem; font-weight:600; margin-bottom:16px;}
+  .quiz-opt{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:var(--paper-alt);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:13px 16px;
+    margin-bottom:10px;
+    cursor:pointer;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:.95rem;
+    color:var(--ink);
+    transition:background .15s, border-color .15s;
+  }
+  .quiz-opt:hover{border-color:var(--ink-soft);}
+  .quiz-opt.correct{background:var(--calm-soft); border-color:var(--calm);}
+  .quiz-opt.wrong{background:var(--volatile-soft); border-color:var(--volatile);}
+  .quiz-opt[disabled]{cursor:default;}
+  #quiz-feedback{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:.88rem;
+    min-height:1.4em;
+    margin-top:10px;
+    color:var(--ink-soft);
+  }
+  #quiz-next{margin-top:14px;}
+  #quiz-done{display:none; text-align:center;}
+  #quiz-done .score{font-family:'Fraunces',serif; font-size:2.6rem; font-weight:800; margin:8px 0;}
+
+  footer{
+    padding:56px 0 90px;
+    border-top:1px solid var(--line);
+  }
+  footer .foot-grid{display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; align-items:flex-start;}
+  footer .disclaimer{max-width:520px; font-size:.85rem; color:var(--ink-soft);}
+  footer .credit{font-family:'IBM Plex Mono',monospace; font-size:.8rem; color:var(--ink-soft);}
+
+  ::selection{background:var(--gold-soft);}
+</style>
+</head>
+<body>
+
+<div id="gauge-widget" class="hidden">
+  <div class="gtitle">σ · Sigma-Messgerät</div>
+  <svg id="gauge-svg" viewBox="0 0 140 78" width="140" height="78">
+    <path d="M 12 70 A 58 58 0 0 1 128 70" fill="none" stroke="#D7DBC9" stroke-width="10" stroke-linecap="round"/>
+    <path id="gauge-arc" d="M 12 70 A 58 58 0 0 1 128 70" fill="none" stroke="url(#gaugeGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="182" stroke-dashoffset="182"/>
+    <defs>
+      <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#2F6F63"/>
+        <stop offset="0.5" stop-color="#A9791F"/>
+        <stop offset="1" stop-color="#B5432B"/>
+      </linearGradient>
+    </defs>
+    <line id="gauge-needle" x1="70" y1="70" x2="70" y2="20" stroke="#17242A" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="70" cy="70" r="4.5" fill="#17242A"/>
+  </svg>
+  <div class="gvalue" id="gauge-value">—</div>
+  <div class="glabel">aktuelle Volatilität</div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Lernmodul · Risikokennzahlen für Investoren</div>
+    <div class="hero-top">
+      <h1>Die <span>Standardabweichung</span><br>verstehen &amp; nutzen</h1>
+      <div class="hero-intro">
+        <p class="lede">Zwei Wertpapiere können denselben Durchschnittsertrag liefern — und trotzdem völlig unterschiedliche Risiken bergen. Der Unterschied steckt in einer einzigen Zahl: σ.</p>
+      </div>
+    </div>
+
+    <div class="hero-panel">
+      <div class="twin-row">
+        <div class="twin-card calm">
+          <div class="twin-head"><span class="name">Ruhiges Wertpapier</span><span>σ niedrig</span></div>
+          <canvas id="heroCalm"></canvas>
+          <div class="twin-stat" id="heroCalmStat">Ø-Rendite 6,0 % · σ —</div>
+        </div>
+        <div class="twin-card volatile">
+          <div class="twin-head"><span class="name">Volatiles Wertpapier</span><span>σ hoch</span></div>
+          <canvas id="heroVolatile"></canvas>
+          <div class="twin-stat" id="heroVolStat">Ø-Rendite 6,0 % · σ —</div>
+        </div>
+      </div>
+      <div class="slider-row">
+        <label for="heroSlider">σ-Verhältnis</label>
+        <input type="range" id="heroSlider" min="1" max="10" step="0.1" value="1">
+        <span class="slider-val" id="heroSliderVal">1,0×</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ 1. GRUNDLAGEN ============ -->
+<section id="grundlagen">
+  <div class="wrap">
+    <div class="eyebrow">Grundlagen</div>
+    <h2>Was misst die Standardabweichung eigentlich?</h2>
+    <p>Die Standardabweichung (σ, „Sigma") beschreibt, wie stark einzelne Werte im Durchschnitt von ihrem Mittelwert abweichen. Bei Wertpapieren wird sie meist auf periodische Renditen angewandt — Tages-, Wochen- oder Monatsrenditen — und gilt als Standardmaß für <strong>Volatilität</strong>, also für die Schwankungsbreite eines Investments um seinen Erwartungswert.</p>
+    <p>Eine hohe Standardabweichung bedeutet nicht automatisch „schlecht" — sie bedeutet <em>Unsicherheit über den tatsächlichen Ausgang</em>. Zwei Fonds mit identischer erwarteter Rendite können ein völlig unterschiedliches Erlebnis für den Anleger bedeuten, je nachdem, wie breit die Ergebnisse um diesen Erwartungswert streuen.</p>
+
+    <div class="formula">
+      σ = <span class="sub">√</span> ( Σ (xᵢ − x̄)² / (n − 1) )
+      <br>
+      <span class="sub">x̄ = Mittelwert der Renditen · xᵢ = einzelne Rendite · n = Anzahl der Beobachtungen</span>
+    </div>
+
+    <p>Der Rechenweg in drei Schritten: <strong>(1)</strong> Abweichung jedes Werts vom Mittelwert bilden, <strong>(2)</strong> quadrieren, damit sich positive und negative Abweichungen nicht aufheben, <strong>(3)</strong> den Durchschnitt dieser quadrierten Abweichungen (die Varianz) ziehen und daraus die Wurzel ziehen, um wieder in der ursprünglichen Einheit (z. B. Prozent) zu landen.</p>
+
+    <div class="card" style="margin-top:32px;">
+      <h3>Rechne es selbst durch</h3>
+      <p style="font-size:.92rem; color:var(--ink-soft); margin-bottom:0;">Trage eine Reihe von Renditen ein (z. B. Monatsrenditen in Prozent, durch Komma getrennt) und sieh dir die Berechnung Schritt für Schritt an.</p>
+      <div class="calc-input" style="margin-top:16px;">
+        <input type="text" id="calcInput" value="4.2, -1.8, 6.5, 0.3, -3.1, 5.9, 2.0, -0.6" class="mono">
+        <button class="btn" id="calcBtn">Berechnen</button>
+        <button class="btn ghost" id="calcRandom">Zufallsbeispiel</button>
+      </div>
+      <div class="ledger-wrap">
+        <table class="ledger" id="ledgerTable"></table>
+      </div>
+      <div class="result-strip" id="calcResults"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ 2. VISUALISIERUNG ============ -->
+<section id="visualisierung">
+  <div class="wrap">
+    <div class="eyebrow">Visualisierung</div>
+    <h2>Die Glockenkurve — warum σ die Bandbreite definiert</h2>
+    <p class="lede">Werden Renditen als annähernd normalverteilt angenommen, lässt sich mit σ vorhersagen, in welcher Bandbreite die meisten Ergebnisse liegen werden.</p>
+
+    <div class="card bell-panel" style="margin-top:28px;">
+      <canvas id="bellCanvas"></canvas>
+      <div class="slider-row" style="margin-top:6px;">
+        <label for="bellSlider">σ der Verteilung</label>
+        <input type="range" id="bellSlider" min="2" max="20" step="0.5" value="8">
+        <span class="slider-val" id="bellSliderVal">8,0 %</span>
+      </div>
+      <div class="band-legend">
+        <div class="item"><span class="swatch" style="background:var(--calm);"></span>±1σ — ca. 68 % der Fälle</div>
+        <div class="item"><span class="swatch" style="background:var(--gold);"></span>±2σ — ca. 95 % der Fälle</div>
+        <div class="item"><span class="swatch" style="background:var(--volatile);"></span>±3σ — ca. 99,7 % der Fälle</div>
+      </div>
+      <p class="note">Diese „68-95-99,7-Regel" ist eine Faustregel für Normalverteilungen. Reale Marktrenditen zeigen häufig „Fat Tails" — Extremereignisse kommen öfter vor, als die Normalverteilung nahelegt. σ ist ein nützliches, aber kein vollständiges Risikomaß.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ 3. PRAXISBEISPIELE ============ -->
+<section id="praxis">
+  <div class="wrap-wide">
+    <div class="eyebrow">Praxisbeispiele</div>
+    <h2>Zwei Wertpapiere, zwei Risikoprofile</h2>
+    <p class="lede">Synthetische Kursverläufe über 60 Wochen — beide mit ähnlicher Gesamtrendite, aber sehr unterschiedlicher Streuung der wöchentlichen Renditen.</p>
+
+    <div class="grid2" style="margin-top:28px;">
+      <div class="card case-card">
+        <div class="case-head">
+          <h3>Versorger AG</h3>
+          <span class="case-tag calm">defensiv</span>
+        </div>
+        <canvas id="caseCalmChart"></canvas>
+        <div class="case-stats">
+          <div>Wochenrendite σ<span class="num" id="caseCalmSigma">—</span></div>
+          <div>Annualisierte Vola.<span class="num" id="caseCalmAnnual">—</span></div>
+          <div>Gesamtperformance<span class="num" id="caseCalmPerf">—</span></div>
+        </div>
+      </div>
+      <div class="card case-card">
+        <div class="case-head">
+          <h3>Wachstum Tech AG</h3>
+          <span class="case-tag volatile">zyklisch</span>
+        </div>
+        <canvas id="caseVolChart"></canvas>
+        <div class="case-stats">
+          <div>Wochenrendite σ<span class="num" id="caseVolSigma">—</span></div>
+          <div>Annualisierte Vola.<span class="num" id="caseVolAnnual">—</span></div>
+          <div>Gesamtperformance<span class="num" id="caseVolPerf">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px; padding:26px;">
+      <h3>Die Sharpe Ratio — Rendite pro Einheit Risiko</h3>
+      <p>Die Standardabweichung wird selten isoliert betrachtet. In der <strong>Sharpe Ratio</strong> wird die Überrendite gegenüber einem risikolosen Zins ins Verhältnis zur Standardabweichung gesetzt — sie beantwortet die Frage: „Wie viel zusätzliches Risiko wird für wie viel zusätzliche Rendite in Kauf genommen?"</p>
+      <div class="formula">
+        Sharpe Ratio = ( R<span class="sub">Portfolio</span> − R<span class="sub">risikofrei</span> ) / σ<span class="sub">Portfolio</span>
+      </div>
+      <div class="sharpe-inputs">
+        <div class="field"><label>Portfolio-Rendite %</label><input type="number" id="sharpeRp" value="9.0" step="0.1"></div>
+        <div class="field"><label>Risikofreier Zins %</label><input type="number" id="sharpeRf" value="2.5" step="0.1"></div>
+        <div class="field"><label>σ Portfolio %</label><input type="number" id="sharpeSigma" value="14.0" step="0.1"></div>
+      </div>
+      <div class="result-strip">
+        <div class="result-box"><div class="k">Sharpe Ratio</div><div class="v" id="sharpeResult">—</div></div>
+      </div>
+      <p class="note">Faustregel: &lt; 1 eher schwach, 1–2 solide, &gt; 2 sehr gut — abhängig vom Anlageuniversum und Zeitraum. Die Kennzahl ersetzt keine qualitative Einschätzung.</p>
+    </div>
+
+    <div class="card macro-panel" style="margin-top:24px; padding:26px;">
+      <h3>Auch Makrodaten haben eine Standardabweichung</h3>
+      <p>Nicht nur Kurse streuen — auch volkswirtschaftliche Kenngrößen wie Leitzins, Inflation oder BIP-Wachstum schwanken unterschiedlich stark. Je höher ihre historische Standardabweichung, desto schwerer lassen sich Zins- oder Konjunkturpfade planen, was sich direkt auf Bewertungsmodelle und Diskontierungssätze auswirkt.</p>
+      <canvas id="macroChart"></canvas>
+      <p class="note">Illustrative Beispielwerte zur Veranschaulichung, keine realen historischen Kennzahlen.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ 4. ANWENDUNG ============ -->
+<section id="anwendung">
+  <div class="wrap">
+    <div class="eyebrow">Anwendung im Investmentalltag</div>
+    <h2>σ als festen Bestandteil der Analyse etablieren</h2>
+    <p class="lede">Standardabweichung ist am nützlichsten, wenn sie routinemäßig neben Rendite und Kennzahlen wie KGV oder Cap Rate mitgeführt wird — nicht als einmalige Prüfung.</p>
+
+    <div class="checklist">
+      <div class="check-item">
+        <div class="mark">✓</div>
+        <p><strong>Nie Rendite ohne Streuung betrachten.</strong> Zwei Positionen mit gleichem Erwartungswert sind nicht gleich riskant — vergleiche immer beide Kennzahlen gemeinsam.</p>
+      </div>
+      <div class="check-item">
+        <div class="mark">✓</div>
+        <p><strong>Zeiträume konsistent halten.</strong> σ aus Tages-, Wochen- oder Jahresrenditen ist nicht direkt vergleichbar — auf gleiche Periodenlänge oder Annualisierung achten.</p>
+      </div>
+      <div class="check-item">
+        <div class="mark">✓</div>
+        <p><strong>Auf Portfolioebene denken.</strong> Die Standardabweichung einzelner Positionen addiert sich nicht einfach — Korrelationen zwischen Positionen bestimmen die tatsächliche Portfolio-Volatilität.</p>
+      </div>
+      <div class="check-item">
+        <div class="mark">✓</div>
+        <p><strong>Mit dem eigenen Risikobudget abgleichen.</strong> Die passende Frage lautet nicht „ist σ hoch oder niedrig", sondern „passt diese Schwankungsbreite zu meinem Anlagehorizont und meiner Tragfähigkeit".</p>
+      </div>
+      <div class="check-item">
+        <div class="mark">✓</div>
+        <p><strong>Makro-Volatilität in Bewertungen einpreisen.</strong> Steigt die Streuung von Zinsen oder Inflation, verdienen Diskontierungsannahmen in DCF- oder Ertragswertmodellen eine erneute Prüfung.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:48px;">Häufige Fehleinschätzungen</h3>
+    <div id="accordion">
+      <div class="accordion-item">
+        <button class="acc-trigger">„Standardabweichung ist dasselbe wie Risiko" <span class="icon">+</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">σ misst Schwankung in beide Richtungen — auch unerwartet positive Ausreißer erhöhen sie. Für viele Anleger zählt vor allem das Verlustrisiko (downside), wofür Kennzahlen wie die Sortino Ratio oder der maximale Drawdown oft aussagekräftiger sind.</div></div>
+      </div>
+      <div class="accordion-item">
+        <button class="acc-trigger">„Historische Volatilität sagt die zukünftige voraus" <span class="icon">+</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">σ wird aus Vergangenheitsdaten berechnet. Marktregime ändern sich — Volatilität kann in Stressphasen sprunghaft steigen, was rein historische Werte unterschätzen.</div></div>
+      </div>
+      <div class="accordion-item">
+        <button class="acc-trigger">„Normalverteilung beschreibt Märkte ausreichend gut" <span class="icon">+</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">Reale Renditeverteilungen haben oft „Fat Tails": Extremereignisse treten häufiger auf, als die Glockenkurve vermuten lässt. σ unterschätzt daher tendenziell die Wahrscheinlichkeit von Crashs.</div></div>
+      </div>
+      <div class="accordion-item">
+        <button class="acc-trigger">„Niedrige Standardabweichung bedeutet immer die sicherere Wahl" <span class="icon">+</span></button>
+        <div class="acc-panel"><div class="acc-panel-inner">Sehr niedrige gemessene Volatilität kann auch auf illiquide, selten gehandelte Anlagen hindeuten, deren Preise einfach seltener aktualisiert werden — nicht darauf, dass das zugrunde liegende Risiko tatsächlich gering ist.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <div class="wrap">
+    <div class="eyebrow">Selbstüberprüfung</div>
+    <h2>Kurzer Check: hast du es verstanden?</h2>
+    <div class="card quiz-card" style="margin-top:24px;">
+      <div id="quiz-progress">Frage 1 / 5</div>
+      <div class="quiz-q" id="quiz-question"></div>
+      <div id="quiz-options"></div>
+      <div id="quiz-feedback"></div>
+      <button class="btn" id="quiz-next" style="display:none;">Nächste Frage →</button>
+      <div id="quiz-done">
+        <div class="eyebrow" style="justify-content:center;">Ergebnis</div>
+        <div class="score" id="quiz-score">0/5</div>
+        <p id="quiz-verdict" style="color:var(--ink-soft);"></p>
+        <button class="btn ghost" id="quiz-restart">Quiz wiederholen</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <p class="disclaimer">Diese Seite dient ausschließlich der Wissensvermittlung zu statistischen Konzepten und stellt keine Anlageberatung dar. Alle Kurs- und Kennzahlenbeispiele sind synthetisch erzeugt und nicht repräsentativ für reale Wertpapiere.</p>
+      <div class="credit">Lernmodul · Standardabweichung in der Investmentanalyse</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+
+/* ================= UTILITIES ================= */
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gaussianFromUniform(u1, u2){
+  return Math.sqrt(-2*Math.log(u1)) * Math.cos(2*Math.PI*u2);
+}
+function makeGaussianSeries(n, seed){
+  const rnd = mulberry32(seed);
+  const out = [];
+  for(let i=0;i<n;i++){
+    const u1 = Math.max(rnd(), 1e-6);
+    const u2 = rnd();
+    out.push(gaussianFromUniform(u1,u2));
+  }
+  return out;
+}
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function sampleStd(arr){
+  const m = mean(arr);
+  const sq = arr.reduce((a,b)=>a+(b-m)*(b-m),0);
+  return Math.sqrt(sq/(arr.length-1));
+}
+function fmt(n, d){ return n.toLocaleString('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+
+function setupCanvas(canvas){
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || canvas.parentElement.clientWidth;
+  const h = parseInt(getComputedStyle(canvas).height) || 150;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w, h};
+}
+
+function drawLine(ctx, w, h, values, color, opts){
+  opts = opts || {};
+  const min = opts.min !== undefined ? opts.min : Math.min(...values);
+  const max = opts.max !== undefined ? opts.max : Math.max(...values);
+  const pad = 6;
+  const range = (max-min) || 1;
+  ctx.clearRect(0,0,w,h);
+  if(opts.fill){
+    ctx.beginPath();
+    values.forEach((v,i)=>{
+      const x = pad + (i/(values.length-1))*(w-2*pad);
+      const y = h - pad - ((v-min)/range)*(h-2*pad);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.lineTo(w-pad, h-pad);
+    ctx.lineTo(pad, h-pad);
+    ctx.closePath();
+    ctx.fillStyle = opts.fill;
+    ctx.fill();
+  }
+  ctx.beginPath();
+  values.forEach((v,i)=>{
+    const x = pad + (i/(values.length-1))*(w-2*pad);
+    const y = h - pad - ((v-min)/range)*(h-2*pad);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+}
+
+/* ================= GAUGE WIDGET ================= */
+const gaugeWidget = document.getElementById('gauge-widget');
+const gaugeArc = document.getElementById('gauge-arc');
+const gaugeNeedle = document.getElementById('gauge-needle');
+const gaugeValue = document.getElementById('gauge-value');
+let gaugeTimeout;
+function updateGauge(sigmaPct, maxScale){
+  gaugeWidget.classList.remove('hidden');
+  clearTimeout(gaugeTimeout);
+  const frac = Math.min(Math.max(sigmaPct / maxScale, 0), 1);
+  const dash = 182;
+  gaugeArc.style.strokeDashoffset = String(dash - dash*frac);
+  const angle = -90 + frac*180;
+  const rad = angle * Math.PI/180;
+  const len = 46;
+  const nx = 70 + len*Math.sin(rad*-1 + Math.PI/2)*0; // placeholder unused
+  const x2 = 70 + len*Math.cos((180-frac*180)*Math.PI/180);
+  const y2 = 70 - len*Math.sin((180-frac*180)*Math.PI/180);
+  gaugeNeedle.setAttribute('x2', x2.toFixed(1));
+  gaugeNeedle.setAttribute('y2', y2.toFixed(1));
+  gaugeValue.textContent = fmt(sigmaPct,1) + '%';
+  gaugeTimeout = setTimeout(()=>gaugeWidget.classList.add('hidden'), 4000);
+}
+
+/* ================= HERO ================= */
+const heroBaseShocks = makeGaussianSeries(60, 42);
+const heroCalmCanvas = document.getElementById('heroCalm');
+const heroVolCanvas = document.getElementById('heroVolatile');
+const heroSlider = document.getElementById('heroSlider');
+const heroSliderVal = document.getElementById('heroSliderVal');
+const heroCalmStat = document.getElementById('heroCalmStat');
+const heroVolStat = document.getElementById('heroVolStat');
+
+function buildPriceSeries(baseShocks, weeklySigmaPct, driftPct){
+  let price = 100;
+  const prices = [price];
+  const rets = [];
+  baseShocks.forEach(z=>{
+    const r = driftPct/100 + (weeklySigmaPct/100) * z;
+    rets.push(r*100);
+    price = price * (1+r);
+    prices.push(price);
+  });
+  return {prices, rets};
+}
+
+function renderHero(){
+  const ratio = parseFloat(heroSlider.value);
+  heroSliderVal.textContent = fmt(ratio,1) + '×';
+  const calmSigma = 0.7;
+  const volSigma = 0.7 * (1 + ratio); // scales apart as ratio increases
+  const calm = buildPriceSeries(heroBaseShocks, calmSigma, 0.12);
+  const vol = buildPriceSeries(heroBaseShocks, volSigma, 0.12);
+
+  const c1 = setupCanvas(heroCalmCanvas);
+  drawLine(c1.ctx, c1.w, c1.h, calm.prices, getComputedStyle(document.documentElement).getPropertyValue('--calm'), {fill:'rgba(47,111,99,0.12)'});
+  const c2 = setupCanvas(heroVolCanvas);
+  drawLine(c2.ctx, c2.w, c2.h, vol.prices, getComputedStyle(document.documentElement).getPropertyValue('--volatile'), {fill:'rgba(181,67,43,0.12)'});
+
+  const calmStd = sampleStd(calm.rets);
+  const volStd = sampleStd(vol.rets);
+  heroCalmStat.textContent = 'Endstand ' + fmt(calm.prices[calm.prices.length-1],1) + ' · σ(wöchentl.) ' + fmt(calmStd,2) + '%';
+  heroVolStat.textContent = 'Endstand ' + fmt(vol.prices[vol.prices.length-1],1) + ' · σ(wöchentl.) ' + fmt(volStd,2) + '%';
+
+  updateGauge(volStd, 6);
+}
+heroSlider.addEventListener('input', renderHero);
+window.addEventListener('resize', debounce(renderHero, 150));
+
+/* ================= CALCULATOR ================= */
+const calcInput = document.getElementById('calcInput');
+const calcBtn = document.getElementById('calcBtn');
+const calcRandomBtn = document.getElementById('calcRandom');
+const ledgerTable = document.getElementById('ledgerTable');
+const calcResults = document.getElementById('calcResults');
+
+function runCalculator(){
+  const raw = calcInput.value.split(',').map(s=>parseFloat(s.trim())).filter(v=>!isNaN(v));
+  if(raw.length < 2){
+    calcResults.innerHTML = '<div class="result-box"><div class="k">Hinweis</div><div class="v" style="font-size:.95rem;">Mind. 2 Zahlen eingeben</div></div>';
+    ledgerTable.innerHTML = '';
+    return;
+  }
+  const m = mean(raw);
+  const rows = raw.map(v => {
+    const dev = v - m;
+    return {v, dev, sq: dev*dev};
+  });
+  const sumSq = rows.reduce((a,r)=>a+r.sq,0);
+  const variance = sumSq / (raw.length-1);
+  const std = Math.sqrt(variance);
+
+  let html = '<tr><th>#</th><th>Wert xᵢ</th><th>Abweichung (xᵢ−x̄)</th><th>Quadrat (xᵢ−x̄)²</th></tr>';
+  rows.forEach((r,i)=>{
+    html += '<tr><td>'+(i+1)+'</td><td>'+fmt(r.v,2)+'</td><td>'+fmt(r.dev,2)+'</td><td>'+fmt(r.sq,2)+'</td></tr>';
+  });
+  html += '<tr><td colspan="3" style="text-align:right; font-weight:600;">Summe der Quadrate</td><td style="font-weight:600;">'+fmt(sumSq,2)+'</td></tr>';
+  ledgerTable.innerHTML = html;
+
+  calcResults.innerHTML =
+    '<div class="result-box"><div class="k">Mittelwert x̄</div><div class="v">'+fmt(m,2)+'</div></div>'+
+    '<div class="result-box"><div class="k">Varianz s²</div><div class="v">'+fmt(variance,2)+'</div></div>'+
+    '<div class="result-box"><div class="k">Standardabw. σ</div><div class="v">'+fmt(std,2)+'</div></div>';
+}
+calcBtn.addEventListener('click', runCalculator);
+calcRandomBtn.addEventListener('click', ()=>{
+  const rnd = mulberry32(Date.now() % 100000);
+  const n = 8;
+  const base = 2 + rnd()*6;
+  const vals = [];
+  for(let i=0;i<n;i++){
+    vals.push(((rnd()*2-1) * (2+rnd()*8) + base));
+  }
+  calcInput.value = vals.map(v=>v.toFixed(1)).join(', ');
+  runCalculator();
+});
+runCalculator();
+
+/* ================= BELL CURVE ================= */
+const bellCanvas = document.getElementById('bellCanvas');
+const bellSlider = document.getElementById('bellSlider');
+const bellSliderVal = document.getElementById('bellSliderVal');
+
+function normalPdf(x, sigma){
+  return (1/(sigma*Math.sqrt(2*Math.PI))) * Math.exp(-(x*x)/(2*sigma*sigma));
+}
+
+function renderBell(){
+  const sigma = parseFloat(bellSlider.value);
+  bellSliderVal.textContent = fmt(sigma,1) + ' %';
+  const {ctx, w, h} = setupCanvas(bellCanvas);
+  ctx.clearRect(0,0,w,h);
+
+  const range = sigma*3.6;
+  const pad = 30;
+  const baseY = h - pad;
+  const scaleX = (w-2*pad)/(range*2);
+  let maxPdf = normalPdf(0, sigma);
+
+  function xToPixel(x){ return w/2 + x*scaleX; }
+  function yToPixel(y){ return baseY - (y/maxPdf)*(h-2*pad); }
+
+  const colors = ['rgba(181,67,43,0.16)','rgba(169,121,31,0.20)','rgba(47,111,99,0.28)'];
+  const bandsSigma = [3,2,1];
+  bandsSigma.forEach((mult, idx)=>{
+    ctx.beginPath();
+    const steps = 80;
+    for(let i=0;i<=steps;i++){
+      const x = -mult*sigma + (2*mult*sigma)*(i/steps);
+      const px = xToPixel(x);
+      const py = yToPixel(normalPdf(x, sigma));
+      if(i===0) ctx.moveTo(px, baseY); 
+      ctx.lineTo(px,py);
+    }
+    ctx.lineTo(xToPixel(mult*sigma), baseY);
+    ctx.closePath();
+    ctx.fillStyle = colors[idx];
+    ctx.fill();
+  });
+
+  ctx.beginPath();
+  const steps = 160;
+  for(let i=0;i<=steps;i++){
+    const x = -range + (2*range)*(i/steps);
+    const px = xToPixel(x);
+    const py = yToPixel(normalPdf(x, sigma));
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.strokeStyle = '#17242A';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(23,36,42,0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(pad, baseY); ctx.lineTo(w-pad, baseY); ctx.stroke();
+
+  ctx.fillStyle = '#4B5A57';
+  ctx.font = '11px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  [-3,-2,-1,0,1,2,3].forEach(k=>{
+    const px = xToPixel(k*sigma);
+    ctx.fillText((k>0?'+':'')+k+'σ', px, baseY+16);
+  });
+
+  updateGauge(sigma, 20);
+}
+bellSlider.addEventListener('input', renderBell);
+window.addEventListener('resize', debounce(renderBell, 150));
+
+/* ================= CASE STUDIES ================= */
+function renderCase(canvasId, sigmaId, annualId, perfId, weeklySigma, drift, seed, color, fillColor){
+  const shocks = makeGaussianSeries(60, seed);
+  const {prices, rets} = buildPriceSeries(shocks, weeklySigma, drift);
+  const canvas = document.getElementById(canvasId);
+  const {ctx,w,h} = setupCanvas(canvas);
+  drawLine(ctx,w,h,prices,color,{fill:fillColor});
+  const std = sampleStd(rets);
+  const annual = std*Math.sqrt(52);
+  const perf = (prices[prices.length-1]/prices[0]-1)*100;
+  document.getElementById(sigmaId).textContent = fmt(std,2)+'%';
+  document.getElementById(annualId).textContent = fmt(annual,1)+'%';
+  document.getElementById(perfId).textContent = (perf>=0?'+':'')+fmt(perf,1)+'%';
+}
+function renderCases(){
+  renderCase('caseCalmChart','caseCalmSigma','caseCalmAnnual','caseCalmPerf', 0.55, 0.13, 7, '#2F6F63', 'rgba(47,111,99,0.14)');
+  renderCase('caseVolChart','caseVolSigma','caseVolAnnual','caseVolPerf', 3.4, 0.16, 91, '#B5432B', 'rgba(181,67,43,0.14)');
+}
+renderCases();
+window.addEventListener('resize', debounce(renderCases, 150));
+
+/* ================= MACRO CHART ================= */
+function renderMacro(){
+  const canvas = document.getElementById('macroChart');
+  const {ctx,w,h} = setupCanvas(canvas);
+  ctx.clearRect(0,0,w,h);
+  const data = [
+    {label:'Leitzins (EZB)', value:0.35, color:'#2F6F63'},
+    {label:'Inflationsrate (VPI)', value:1.25, color:'#A9791F'},
+    {label:'BIP-Wachstum', value:0.95, color:'#B5432B'}
+  ];
+  const max = Math.max(...data.map(d=>d.value)) * 1.25;
+  const padL = 130, padR = 60, padT = 16, padB = 16;
+  const barH = (h - padT - padB - (data.length-1)*18) / data.length;
+  ctx.font = '13px "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = '#17242A';
+  data.forEach((d,i)=>{
+    const y = padT + i*(barH+18);
+    const barW = (w-padL-padR) * (d.value/max);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#17242A';
+    ctx.fillText(d.label, padL-14, y+barH/2+4);
+    ctx.fillStyle = d.color;
+    roundRect(ctx, padL, y, barW, barH, 5);
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.font = '13px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#17242A';
+    ctx.fillText('σ ≈ '+fmt(d.value,2), padL+barW+10, y+barH/2+4);
+    ctx.font = '13px "IBM Plex Sans", sans-serif';
+  });
+}
+function roundRect(ctx,x,y,w,h,r){
+  if(w<=0) w=0.001;
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+renderMacro();
+window.addEventListener('resize', debounce(renderMacro, 150));
+
+/* ================= SHARPE ================= */
+const sharpeRp = document.getElementById('sharpeRp');
+const sharpeRf = document.getElementById('sharpeRf');
+const sharpeSigma = document.getElementById('sharpeSigma');
+const sharpeResult = document.getElementById('sharpeResult');
+function updateSharpe(){
+  const rp = parseFloat(sharpeRp.value)||0;
+  const rf = parseFloat(sharpeRf.value)||0;
+  const sig = parseFloat(sharpeSigma.value)||0.0001;
+  const s = (rp-rf)/sig;
+  sharpeResult.textContent = fmt(s,2);
+}
+[sharpeRp,sharpeRf,sharpeSigma].forEach(el=>el.addEventListener('input', updateSharpe));
+updateSharpe();
+
+/* ================= ACCORDION ================= */
+document.querySelectorAll('.accordion-item').forEach(item=>{
+  const trigger = item.querySelector('.acc-trigger');
+  const panel = item.querySelector('.acc-panel');
+  trigger.addEventListener('click', ()=>{
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.accordion-item.open').forEach(o=>{
+      o.classList.remove('open');
+      o.querySelector('.acc-panel').style.maxHeight = null;
+    });
+    if(!isOpen){
+      item.classList.add('open');
+      panel.style.maxHeight = panel.scrollHeight + 'px';
+    }
+  });
+});
+
+/* ================= QUIZ ================= */
+const quizData = [
+  {
+    q: "Zwei Fonds haben dieselbe erwartete Rendite. Was sagt eine höhere Standardabweichung bei Fonds A gegenüber Fonds B aus?",
+    options: [
+      "Fonds A wird langfristig eine höhere Rendite erzielen",
+      "Die Ergebnisse von Fonds A streuen stärker um den Erwartungswert",
+      "Fonds A ist grundsätzlich die schlechtere Wahl",
+      "Beide Fonds sind in der Praxis identisch"
+    ],
+    correct: 1
+  },
+  {
+    q: "Warum werden bei der Berechnung der Standardabweichung die Abweichungen vom Mittelwert quadriert?",
+    options: [
+      "Um die Berechnung zu vereinfachen",
+      "Damit sich positive und negative Abweichungen nicht gegenseitig aufheben",
+      "Weil Renditen immer positiv sind",
+      "Um die Einheit von Prozent in Euro umzurechnen"
+    ],
+    correct: 1
+  },
+  {
+    q: "Was besagt die 68-95-99,7-Regel bei einer Normalverteilung?",
+    options: [
+      "68 % aller Anleger erzielen positive Renditen",
+      "Innerhalb von ±1σ, ±2σ und ±3σ liegen ca. 68 %, 95 % bzw. 99,7 % der Werte",
+      "Nach 68 Tagen ist die Standardabweichung minimal",
+      "Ein Portfolio sollte aus 68 Positionen bestehen"
+    ],
+    correct: 1
+  },
+  {
+    q: "Was misst die Sharpe Ratio?",
+    options: [
+      "Die absolute Rendite eines Portfolios",
+      "Die Überrendite gegenüber dem risikolosen Zins je Einheit Standardabweichung",
+      "Die Korrelation zweier Wertpapiere",
+      "Den maximalen Verlust eines Portfolios"
+    ],
+    correct: 1
+  },
+  {
+    q: "Warum reicht die Standardabweichung als alleiniges Risikomaß oft nicht aus?",
+    options: [
+      "Weil sie nur für Anleihen berechnet werden kann",
+      "Weil reale Renditeverteilungen oft „Fat Tails\" haben, die Extremereignisse unterschätzen",
+      "Weil sie nicht in Prozent ausgedrückt werden kann",
+      "Weil sie ausschließlich negative Renditen berücksichtigt"
+    ],
+    correct: 1
+  }
+];
+let quizIndex = 0, quizScore = 0;
+const quizQuestion = document.getElementById('quiz-question');
+const quizOptions = document.getElementById('quiz-options');
+const quizFeedback = document.getElementById('quiz-feedback');
+const quizNext = document.getElementById('quiz-next');
+const quizProgress = document.getElementById('quiz-progress');
+const quizDone = document.getElementById('quiz-done');
+const quizCardParts = [quizProgress, quizQuestion, quizOptions, quizFeedback, quizNext];
+
+function renderQuiz(){
+  quizDone.style.display = 'none';
+  quizCardParts.forEach(el=>el.style.display = '');
+  const item = quizData[quizIndex];
+  quizProgress.textContent = 'Frage ' + (quizIndex+1) + ' / ' + quizData.length;
+  quizQuestion.textContent = item.q;
+  quizFeedback.textContent = '';
+  quizNext.style.display = 'none';
+  quizOptions.innerHTML = '';
+  item.options.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = opt;
+    btn.addEventListener('click', ()=>selectAnswer(i));
+    quizOptions.appendChild(btn);
+  });
+}
+function selectAnswer(i){
+  const item = quizData[quizIndex];
+  const buttons = quizOptions.querySelectorAll('.quiz-opt');
+  buttons.forEach(b=>b.disabled=true);
+  if(i === item.correct){
+    buttons[i].classList.add('correct');
+    quizFeedback.textContent = 'Richtig.';
+    quizScore++;
+  } else {
+    buttons[i].classList.add('wrong');
+    buttons[item.correct].classList.add('correct');
+    quizFeedback.textContent = 'Nicht ganz — die richtige Antwort ist markiert.';
+  }
+  quizNext.style.display = 'inline-block';
+}
+quizNext.addEventListener('click', ()=>{
+  quizIndex++;
+  if(quizIndex >= quizData.length){
+    quizCardParts.forEach(el=>el.style.display='none');
+    quizDone.style.display = 'block';
+    document.getElementById('quiz-score').textContent = quizScore + '/' + quizData.length;
+    let verdict;
+    if(quizScore === quizData.length) verdict = "Perfekt — die Kernkonzepte sitzen.";
+    else if(quizScore >= quizData.length-1) verdict = "Sehr gut — du kannst σ sicher einordnen.";
+    else if(quizScore >= quizData.length/2) verdict = "Solide Basis — ein Blick zurück auf die Grundlagen lohnt sich.";
+    else verdict = "Empfehlung: Abschnitt „Grundlagen\" und „Visualisierung\" noch einmal durchgehen.";
+    document.getElementById('quiz-verdict').textContent = verdict;
+  } else {
+    renderQuiz();
+  }
+});
+document.getElementById('quiz-restart').addEventListener('click', ()=>{
+  quizIndex = 0; quizScore = 0;
+  renderQuiz();
+});
+renderQuiz();
+
+/* ================= HELPERS ================= */
+function debounce(fn, ms){
+  let t;
+  return function(...args){
+    clearTimeout(t);
+    t = setTimeout(()=>fn.apply(this,args), ms);
+  };
+}
+
+/* ================= INIT ================= */
+renderHero();
+renderBell();
+
+})();
+</script>
+</body>
+</html>
