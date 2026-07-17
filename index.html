@@ -90,6 +90,18 @@
     transition:transform .25s ease, opacity .25s ease;
   }
   #gauge-widget.hidden{transform:translateY(12px); opacity:0; pointer-events:none;}
+  @media(max-width:560px){
+    #gauge-widget{
+      right:10px;
+      bottom:10px;
+      width:118px;
+      padding:8px 10px 7px;
+      opacity:.94;
+    }
+    #gauge-widget svg{width:104px; height:58px;}
+    #gauge-widget .gvalue{font-size:1.15rem;}
+    #gauge-widget .glabel{font-size:.6rem;}
+  }
   #gauge-widget .gtitle{
     font-family:'IBM Plex Mono',monospace;
     font-size:.66rem;
@@ -298,6 +310,52 @@
 
   /* ---------- BELL CURVE ---------- */
   .bell-panel canvas{width:100%; height:280px; display:block;}
+
+  /* ---------- SIGMA MULTIPLES ---------- */
+  .sigma-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin:20px 0 4px;
+  }
+  @media(max-width:760px){ .sigma-grid{grid-template-columns:1fr;} }
+  .sigma-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-top:4px solid var(--line);
+    border-radius:12px;
+    padding:18px 20px 16px;
+    box-shadow:var(--shadow);
+  }
+  .sigma-card.one{border-top-color:var(--calm);}
+  .sigma-card.two{border-top-color:var(--gold);}
+  .sigma-card.three{border-top-color:var(--volatile);}
+  .sigma-mult{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.5rem;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .sigma-card.one .sigma-mult{color:var(--calm);}
+  .sigma-card.two .sigma-mult{color:var(--gold);}
+  .sigma-card.three .sigma-mult{color:var(--volatile);}
+  .sigma-name{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:1.02rem;
+    margin:2px 0 10px;
+  }
+  .sigma-range{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:1.02rem;
+    font-weight:600;
+    background:var(--paper-alt);
+    border-radius:7px;
+    padding:8px 10px;
+    text-align:center;
+  }
+  .sigma-prob{font-size:.86rem; color:var(--ink-soft); margin-top:8px;}
+  .sigma-desc{font-size:.85rem; color:var(--ink-soft); margin:8px 0 0;}
   .band-legend{display:flex; gap:20px; flex-wrap:wrap; margin-top:14px;}
   .band-legend .item{display:flex; align-items:center; gap:8px; font-size:.85rem; font-family:'IBM Plex Mono',monospace;}
   .swatch{width:14px; height:14px; border-radius:3px; display:inline-block;}
@@ -560,6 +618,35 @@
       </div>
       <p class="note">Diese „68-95-99,7-Regel" ist eine Faustregel für Normalverteilungen. Reale Marktrenditen zeigen häufig „Fat Tails" — Extremereignisse kommen öfter vor, als die Normalverteilung nahelegt. σ ist ein nützliches, aber kein vollständiges Risikomaß.</p>
     </div>
+
+    <h3 style="margin-top:44px;">Einfache, zweifache und dreifache Standardabweichung</h3>
+    <p>In der Praxis spricht man selten nur von „einem σ". Um verschiedene Grade von Sicherheit abzudecken, wird die Standardabweichung mit einem Faktor multipliziert — man bildet also <strong>Vielfache</strong> von σ. Je größer das Vielfache, desto breiter das Intervall um den Erwartungswert und desto höher die Wahrscheinlichkeit, dass die tatsächliche Rendite darin liegt.</p>
+    <p style="font-size:.92rem; color:var(--ink-soft);">Beispielhaft für eine <strong>erwartete Rendite von 6,0 %</strong> und das oben eingestellte σ ergeben sich diese Bänder — verschiebe den Regler, um zu sehen, wie sie mitwachsen:</p>
+
+    <div class="sigma-grid">
+      <div class="sigma-card one">
+        <div class="sigma-mult">1 × σ</div>
+        <div class="sigma-name">Einfache Standardabweichung</div>
+        <div class="sigma-range" id="sig1Range">—</div>
+        <div class="sigma-prob">deckt ca. <strong>68 %</strong> aller Fälle ab</div>
+        <p class="sigma-desc">Das „normale" Schwankungsband — der Bereich, in dem sich die Rendite die meiste Zeit bewegt.</p>
+      </div>
+      <div class="sigma-card two">
+        <div class="sigma-mult">2 × σ</div>
+        <div class="sigma-name">Zweifache Standardabweichung</div>
+        <div class="sigma-range" id="sig2Range">—</div>
+        <div class="sigma-prob">deckt ca. <strong>95 %</strong> aller Fälle ab</div>
+        <p class="sigma-desc">Gängiger Maßstab für Risikoschätzungen: Nur rund 5 % der Ergebnisse liegen außerhalb.</p>
+      </div>
+      <div class="sigma-card three">
+        <div class="sigma-mult">3 × σ</div>
+        <div class="sigma-name">Dreifache Standardabweichung</div>
+        <div class="sigma-range" id="sig3Range">—</div>
+        <div class="sigma-prob">deckt ca. <strong>99,7 %</strong> aller Fälle ab</div>
+        <p class="sigma-desc">Fast das gesamte Spektrum. Werte jenseits davon gelten als seltene Extremereignisse.</p>
+      </div>
+    </div>
+    <p class="note">Faustregel: „zweifache Standardabweichung" ≙ ±2σ ≙ 95-%-Band. Wichtig ist der Zusammenhang zur Realität — bei „Fat Tails" treten Ausreißer jenseits von 2σ oder 3σ häufiger auf, als die Normalverteilung vermuten lässt.</p>
   </div>
 </section>
 
@@ -911,6 +998,22 @@ const bellCanvas = document.getElementById('bellCanvas');
 const bellSlider = document.getElementById('bellSlider');
 const bellSliderVal = document.getElementById('bellSliderVal');
 
+const SIGMA_MEAN = 6.0; // angenommene erwartete Rendite in %
+function updateSigmaMultiples(sigma){
+  const el1 = document.getElementById('sig1Range');
+  const el2 = document.getElementById('sig2Range');
+  const el3 = document.getElementById('sig3Range');
+  if(!el1) return;
+  function band(k){
+    const lo = SIGMA_MEAN - k*sigma;
+    const hi = SIGMA_MEAN + k*sigma;
+    return fmt(lo,1) + ' %  …  ' + fmt(hi,1) + ' %';
+  }
+  el1.textContent = band(1);
+  el2.textContent = band(2);
+  el3.textContent = band(3);
+}
+
 function normalPdf(x, sigma){
   return (1/(sigma*Math.sqrt(2*Math.PI))) * Math.exp(-(x*x)/(2*sigma*sigma));
 }
@@ -918,6 +1021,7 @@ function normalPdf(x, sigma){
 function renderBell(){
   const sigma = parseFloat(bellSlider.value);
   bellSliderVal.textContent = fmt(sigma,1) + ' %';
+  updateSigmaMultiples(sigma);
   const {ctx, w, h} = setupCanvas(bellCanvas);
   ctx.clearRect(0,0,w,h);
 
