@@ -17,7 +17,7 @@ Die Seite ist als didaktisches Modul aufgebaut und führt Schritt für Schritt d
 |-----------|--------------|
 | **Hero-Vergleich** | Zwei Wertpapiere mit gleicher Durchschnittsrendite, aber unterschiedlicher Volatilität — interaktiv über einen σ-Regler steuerbar. |
 | **Grundlagen** | Erklärung der Standardabweichung samt Formel und einem **interaktiven Rechner**, der Mittelwert, Varianz und σ Schritt für Schritt herleitet. |
-| **Visualisierung** | Eine dynamische **Glockenkurve** mit der 68-95-99,7-Regel (±1σ, ±2σ, ±3σ). |
+| **Visualisierung** | Eine dynamische **Glockenkurve** mit der 68-95-99,7-Regel (±1σ, ±2σ, ±3σ) sowie ein Block zu **einfacher, zweifacher und dreifacher Standardabweichung** mit live berechneten Renditebändern, die sich mit dem σ-Regler mitbewegen. |
 | **Praxisbeispiele** | Synthetische Kursverläufe eines defensiven und eines zyklischen Wertpapiers, inkl. **Sharpe-Ratio-Rechner** und Makrodaten-Vergleich. |
 | **Anwendung** | Checkliste für den Investmentalltag und ein Akkordeon mit häufigen Fehleinschätzungen. |
 | **Quiz** | Fünf Fragen zur Selbstüberprüfung mit direktem Feedback und Auswertung. |
